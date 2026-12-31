@@ -1,0 +1,71 @@
+{
+  "site_name": "WorkBuddy2API-Hub-Portal",
+  "site_tagline": "一个 Key，连接你的模型工作流",
+  "listen_host": "127.0.0.1",
+  "listen_port": 8090,
+  "public_url": "",
+  "allowed_hosts": ["127.0.0.1", "localhost"],
+  "trusted_proxies": ["127.0.0.1", "::1"],
+  "database": "data/portal.db",
+  "gateway": {
+    "base_url": "http://127.0.0.1:8788",
+    "panel_password_env": "WB_PANEL_PASSWORD",
+    "service_key_name": "portal-service（门户自动创建）",
+    "timeout_seconds": 15,
+    "verify_tls": true,
+    "public_base_url": ""
+  },
+  "public_gateway_path": "/v1",
+  "smtp": {
+    "backend": "console",
+    "host": "",
+    "port": 465,
+    "tls": "ssl",
+    "username": "",
+    "password_env": "WB_PORTAL_SMTP_PASSWORD",
+    "from_address": "",
+    "from_name": "WorkBuddy2API-Hub-Portal",
+    "outbox_dir": "data/outbox"
+  },
+  "registration": {
+    "enabled": true,
+    "require_email_verification": true,
+    "max_accounts_per_ip": 2,
+    "max_accounts_per_fp": 2,
+    "window_days": 30,
+    "default_monthly_tokens": 500000,
+    "invite_code_required": false,
+    "invite_code": ""
+  },
+  "security": {
+    "password_min_length": 10,
+    "session_ttl_hours": 168,
+    "cookie_secure": "auto",
+    "admin_totp_required": false,
+    "allow_console_otp": true,
+    "allow_insecure_smtp": false,
+    "allow_any_host": false,
+    "allow_private_targets": true
+  },
+  "quota": {
+    "enforce": true,
+    "sync_seconds": 60,
+    "default_concurrency": 2
+  },
+  "models": {
+    "sync_seconds": 600,
+    "enforce_visibility": true,
+    "new_models_visible": false,
+    "new_models_tier": "free"
+  },
+  "usage": {
+    "source": "file",
+    "usage_dir": "./usage",
+    "usage_log": "usage.jsonl",
+    "poll_seconds": 60
+  },
+  "bootstrap": {
+    "admin_email": "admin@example.com",
+    "admin_password_env": "WB_ADMIN_PASSWORD"
+  }
+}

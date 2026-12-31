@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+data/
+usage/
+*.db
+*.db-shm
+*.db-wal
+.env
+config.json
+portal.config.json
+_ops/
+.DS_Store
+Thumbs.db
+*.log
+bootstrap-admin.txt
+totp.key
