@@ -16,7 +16,7 @@
 纯 Python 标准库实现，**零第三方运行时依赖**，SQLite 存储，单文件 `run.py` 入口，
 零依赖单页前端（原生 JS + hash 路由）。支持 Docker Compose 与裸机 systemd 两种部署。
 
-![门户首页](assets/01-landing.png)
+![门户首页](assets/01-home.png)
 
 ## 📑 目录
 
@@ -147,24 +147,28 @@ python run.py --config config.json --port 18099   # 覆盖监听端口
 python run.py --version
 ```
 
-### Docker Compose 部署
+### Docker 部署
 
-参考上游 WorkBuddy2API-Hub 仓库的 `deploy/portal/` 目录，包含：
-
-- `Dockerfile.portal` — `python:3.12-slim` 基础镜像，非 root UID 10001 运行
-- `docker-compose.portal.yml` — Gateway + Portal + Nginx 三件套
-- `nginx.portal.conf.example` — 443 对外门户 + 9443 管理面（IP 白名单）
-- `portal.config.example.json` / `portal.env.example` — 配置模板
+仓库自带 [Dockerfile](Dockerfile)（`python:3.12-slim`，含健康检查）：
 
 ```bash
-cd deploy/portal
-cp portal.env.example .env
-cp portal.config.example.json portal.config.json
-cp nginx.portal.conf.example nginx.portal.conf
-# 编辑 .env / portal.config.json / nginx.portal.conf
-mkdir -p data/gateway/auths data/gateway/data data/portal data/certs
-docker compose -f docker-compose.portal.yml up -d --build
+docker build -t wbportal-hub:local .
+cp config.example.json config.json   # 按实际网关地址编辑
+
+docker run -d --name wbportal-hub --restart unless-stopped \
+  -p 18090:8090 \
+  -v $PWD/config.json:/app/config.json:ro \
+  -v $PWD/data:/data \
+  -v /path/to/workbuddy2api-hub/usage:/usage:ro \
+  -e WB_ADMIN_PASSWORD='管理员初始密码' \
+  -e WB_PORTAL_TOTP_KEY='32字节随机hex' \
+  wbportal-hub:local
+
+curl http://127.0.0.1:18090/api/health
 ```
+
+`/usage` 只读挂载的是网关的用量目录（`usage.jsonl` / `ledger.sqlite3`），
+不需要用量展示时可以去掉。生产环境建议再套一层 Nginx 反代（443 对外）。
 
 ---
 
@@ -209,23 +213,24 @@ docker compose -f docker-compose.portal.yml up -d --build
 
 ## 🖥️ 界面预览
 
-以下截图来自 127.0.0.1 上的 Docker 部署测试环境。
+以下截图来自本项目在 127.0.0.1 上的 Docker 实测部署
+（容器 `wbportal-hub`，对接 WorkBuddy2API-Hub 网关 `wb-proxy:8788`）。
 
 ### 首页
 
-![首页](assets/01-landing.png)
+![首页](assets/01-home.png)
 
-### 登录（邮箱 OTP 二次验证）
+### 登录（密码 + 邮箱 OTP / TOTP）
 
 ![登录](assets/02-login.png)
 
-### 登录验证码发送
+### 邮箱验证码校验
 
-![验证码发送](assets/03-login-otp-sent.png)
+![邮箱验证码](assets/03-otp.png)
 
-### 工作台
+### 总览（额度 / 调用 / 当前 Key）
 
-![工作台](assets/04-dashboard.png)
+![总览](assets/04-dashboard.png)
 
 ### 模型广场
 
@@ -235,9 +240,21 @@ docker compose -f docker-compose.portal.yml up -d --build
 
 ![用量洞察](assets/06-usage.png)
 
+### 套餐与充值
+
+![套餐与充值](assets/07-billing.png)
+
+### 接入指南
+
+![接入指南](assets/08-docs.png)
+
+### 账户中心（API Key 管理）
+
+![账户中心](assets/09-account.png)
+
 ### 运营后台
 
-![运营后台](assets/07-admin.png)
+![运营后台](assets/10-admin-overview.png)
 
 ---
 
